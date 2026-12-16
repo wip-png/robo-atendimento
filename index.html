@@ -591,6 +591,59 @@ function ligarPautas() {
     await sb.from('pautas').update({ status: 'descartada' }).eq('id', id);
   });
 }
+/* Gemini igual ao CreatorRoom: se um modelo ficar sem cota ou parar, passa pro próximo sozinho. */
+let GEM_MODELOS = null;
+async function geminiModelos(key) {
+  if (GEM_MODELOS) return GEM_MODELOS;
+  let ids = [];
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': key } });
+    const j = await r.json();
+    ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
+      .filter(id => /^gemini/.test(id) && !/embedding|aqa|imagen|veo|tts|image|audio|live|vision|learnlm|computer-use/.test(id));
+  } catch (e) {}
+  const versao = id => parseFloat((id.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const flash = ids.filter(id => /^gemini-[\d.]+-flash(-lite)?$/.test(id)).sort((a, b) => (versao(b) - versao(a)) || ((a.includes('lite') ? 1 : 0) - (b.includes('lite') ? 1 : 0)));
+  const latest = ids.filter(id => /^gemini-flash(-lite)?-latest$/.test(id));
+  const extra = ['gemini-robotics-er-1.5-preview'].filter(id => ids.includes(id));
+  let c = [...new Set([...flash, ...latest, ...extra])];
+  if (!c.length) c = ids.slice(0, 5);
+  if (!c.length) c = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+  GEM_MODELOS = c; return c;
+}
+async function geminiPerguntar(prompt) {
+  const key = S.config.gemini_key;
+  const escolhido = (S.config.gemini_modelo || '').trim();
+  let ult = ''; try { ult = localStorage.getItem('at:gemOk') || ''; } catch (e) {}
+  const fila = [...new Set([ult, escolhido, ...(await geminiModelos(key))].filter(Boolean))];
+  let ultimoErro = null;
+  for (const id of fila) {
+    let busca = true;
+    for (let t = 0; t < 2; t++) {
+      let r, d = {};
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(id)}:generateContent`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify(Object.assign({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }, busca ? { tools: [{ google_search: {} }] } : {})),
+        });
+        d = await r.json().catch(() => ({}));
+      } catch (e) { throw new Error('Sem internet ou a IA não respondeu. Tenta de novo.'); }
+      if (r.ok && !d.error) {
+        const cand = d.candidates?.[0];
+        const txt = (cand?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+        if (txt.includes('[')) { try { localStorage.setItem('at:gemOk', id); } catch (e) {} return { txt, cand }; }
+        ultimoErro = new Error('A IA não devolveu as pautas no formato esperado. Tenta de novo.'); break;
+      }
+      const msg = d.error?.message || ('Erro ' + r.status);
+      const st = (d.error?.status || '') + ' ' + msg;
+      if (/API key not valid|API_KEY_INVALID|API key expired/i.test(st) || r.status === 401) throw new Error('A chave do Gemini não funcionou. Confere em Configurações.');
+      if (busca && r.status === 400 && /tool|search|grounding/i.test(st)) { busca = false; continue; }
+      ultimoErro = new Error(r.status === 429 || /quota|RESOURCE_EXHAUSTED/i.test(st) ? 'Todos os modelos estão sem cota agora. Espera alguns minutos e tenta de novo.' : msg);
+      break;
+    }
+  }
+  throw ultimoErro || new Error('Nenhum modelo respondeu.');
+}
 async function gerar(modo, assunto) {
   S.gerando = true; renderView();
   try {
@@ -607,15 +660,7 @@ ${tarefa}
 Para cada um, crie uma pauta pronta para o time produzir. Responda SOMENTE com um array JSON válido, sem nenhum texto antes ou depois, neste formato:
 [{"titulo":"título curto da pauta","contexto":"o que está acontecendo, em 1 ou 2 frases, com fatos concretos","pauta":"o que produzir: ângulo, abordagem e o que a peça mostra","formato":"Reels, Carrossel, Post estático ou Stories","por_que_agora":"por que publicar agora"}]
 Escreva em português do Brasil. Não use travessão.`;
-    const modelo = S.config.gemini_modelo || 'gemini-flash-latest';
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': S.config.gemini_key },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }),
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error?.message || 'Erro ' + r.status);
-    const cand = d.candidates?.[0];
-    const txt = (cand?.content?.parts || []).map(p => p.text || '').join('');
+    const { txt, cand } = await geminiPerguntar(prompt);
     const ini = txt.indexOf('['), fim = txt.lastIndexOf(']');
     if (ini < 0 || fim < ini) throw new Error('A IA não devolveu as pautas no formato esperado. Tenta de novo.');
     const lista = JSON.parse(txt.slice(ini, fim + 1)).slice(0, 5);
