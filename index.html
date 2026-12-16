@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atendimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="dark"]{
+  --bg:#0a0a0b;--bg2:#0f0f11;--panel:#151517;--panel2:#1b1b1e;--hover:#202024;
+  --line:#242428;--line2:#303036;--tx:#ececee;--tx2:#a0a0a8;--tx3:#66666e;
+  --ac:#8b7cff;--ac2:#b3a9ff;--acbg:rgba(139,124,255,.13);--actx:#fff;
+  --ok:#3ecf8e;--okbg:rgba(62,207,142,.12);--warn:#f5a524;--warnbg:rgba(245,165,36,.12);
+  --bad:#f2555a;--badbg:rgba(242,85,90,.13);--shadow:0 16px 50px rgba(0,0,0,.55);--overlay:rgba(0,0,0,.6);
+}
+:root[data-theme="light"]{
+  --bg:#f6f6f7;--bg2:#efeff1;--panel:#ffffff;--panel2:#f8f8f9;--hover:#f1f1f3;
+  --line:#e5e5e9;--line2:#d6d6dc;--tx:#17171a;--tx2:#55555d;--tx3:#8b8b94;
+  --ac:#6b5ce7;--ac2:#5a4bd6;--acbg:rgba(107,92,231,.1);--actx:#fff;
+  --ok:#119f63;--okbg:rgba(17,159,99,.1);--warn:#c77c02;--warnbg:rgba(199,124,2,.1);
+  --bad:#d92d3a;--badbg:rgba(217,45,58,.09);--shadow:0 16px 50px rgba(20,20,30,.14);--overlay:rgba(20,20,30,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--ac2);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--acbg)}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 22px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.01em}
+.dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--ac),#ff7ab6);display:grid;place-items:center;font-size:12px}
+.nav{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
+.nav button{border:0;background:none;padding:5px 12px;border-radius:6px;color:var(--tx2);cursor:pointer;font-weight:500;font-size:13px}
+.nav button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
+.nav button:hover{color:var(--tx)}
+.sp{flex:1}
+.ib{border:1px solid var(--line);background:var(--panel);width:32px;height:32px;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--tx2)}
+.ib:hover{color:var(--tx);border-color:var(--line2)}
+.who{display:flex;align-items:center;gap:8px;color:var(--tx2);font-size:13px}
+
+/* botões e campos */
+.btn{border:1px solid var(--line2);background:var(--panel2);padding:7px 13px;border-radius:8px;cursor:pointer;font-weight:500;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--tx3)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--actx)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--tx2)}
+.btn.ghost:hover{color:var(--tx);background:var(--hover)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.inp,.ta,.sel{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none;transition:border-color .15s}
+.inp:focus,.ta:focus,.sel:focus{border-color:var(--ac)}
+.ta{resize:vertical;min-height:70px}
+.lbl{display:block;font-size:12px;color:var(--tx2);margin:14px 0 6px;font-weight:500}
+.hint{font-size:12px;color:var(--tx3);margin-top:6px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{min-width:0}
+
+/* página */
+.page{padding:22px;max-width:1500px;margin:0 auto}
+.head{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.sub{color:var(--tx3);font-size:13px;margin-top:2px}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.stat span{color:var(--tx3);font-size:12px}
+.stat.bad b{color:var(--bad)} .stat.warn b{color:var(--warn)} .stat.ok b{color:var(--ok)}
+
+/* quadro */
+.board{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:240px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,background .15s}
+.col.drag{border-color:var(--ac);background:var(--acbg)}
+.colh{display:flex;align-items:center;gap:8px;padding:2px 4px 6px;font-size:13px;font-weight:600;color:var(--tx2)}
+.colh i{width:8px;height:8px;border-radius:50%}
+.colh em{font-style:normal;color:var(--tx3);font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--line2)}
+.card.dragging{opacity:.4}
+.card h4{font-size:13.5px;font-weight:600;line-height:1.35;margin-bottom:4px}
+.card p{color:var(--tx2);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf{display:flex;align-items:center;gap:8px;margin-top:10px}
+.av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;flex:none}
+.nm{font-size:12px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--hover);color:var(--tx2);white-space:nowrap}
+.chip.bad{background:var(--badbg);color:var(--bad)} .chip.warn{background:var(--warnbg);color:var(--warn)} .chip.ok{background:var(--okbg);color:var(--ok)} .chip.ac{background:var(--acbg);color:var(--ac2)}
+.empty{color:var(--tx3);font-size:12.5px;text-align:center;padding:18px 6px}
+
+/* gaveta do job */
+.ov{position:fixed;inset:0;background:var(--overlay);z-index:40;animation:fade .15s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:41;overflow-y:auto;box-shadow:var(--shadow);animation:slide .2s ease-out}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);z-index:2}
+.db{padding:6px 22px 30px}
+.ttl{font-size:19px;font-weight:600;border:0;background:none;padding:10px 0 4px;outline:none;width:100%;letter-spacing:-.01em}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sec{margin-top:22px}
+.sech{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+.file span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist{display:flex;flex-direction:column;gap:9px;border-left:1px solid var(--line2);padding-left:14px;margin-left:4px}
+.ev{font-size:12.5px;color:var(--tx2);position:relative}
+.ev:before{content:"";position:absolute;left:-18px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.ev.robo:before{background:var(--ac)}
+.ev small{color:var(--tx3);margin-left:6px}
+.saved{font-size:12px;color:var(--tx3)}
+
+/* modal */
+.modal{position:fixed;left:50%;top:8vh;transform:translateX(-50%);width:min(560px,94vw);max-height:84vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;z-index:41;box-shadow:var(--shadow);padding:20px 22px;animation:pop .18s ease-out}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:6px;cursor:pointer;color:var(--tx2);font-size:13px;font-weight:500}
+.seg button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
+.prev{margin-top:10px;font-size:13px;color:var(--ac2);background:var(--acbg);border-radius:8px;padding:8px 10px}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+
+/* pautas */
+.gen{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+.gen .row{flex-wrap:wrap}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px;display:flex;flex-direction:column;gap:8px}
+.pc h3{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.pc .k{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.pc p{font-size:13px;color:var(--tx2)}
+.pc .ft{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.pc details{font-size:12px;color:var(--tx3)}
+.pc details a{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.busca{font-size:12px;color:var(--tx3)}
+.loading{display:flex;align-items:center;gap:10px;color:var(--tx2);font-size:13px;padding:14px 2px}
+.spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--ac);border-radius:50%;animation:rot .8s linear infinite}
+
+/* configurações */
+.cfg{max-width:760px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 18px 18px;margin-bottom:14px}
+.box h3{font-size:14px;font-weight:600;margin-top:14px}
+.steps{font-size:12.5px;color:var(--tx2);margin:8px 0 0 18px}
+.steps li{margin:3px 0}
+.code{font-family:ui-monospace,Menlo,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px;letter-spacing:.08em}
+
+/* entrada */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.authbox{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+.authbox .brand{margin-bottom:18px;font-size:16px}
+.err{color:var(--bad);font-size:12.5px;margin-top:10px;min-height:1em}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);padding:9px 16px;border-radius:10px;z-index:60;box-shadow:var(--shadow);font-size:13px;animation:pop .2s}
+.toast.bad{border-color:var(--bad);color:var(--bad)}
+
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+@keyframes pop{from{transform:translate(-50%,6px);opacity:0}}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+@media (max-width:820px){
+  .top{gap:10px;padding:10px 12px;flex-wrap:wrap}
+  .who span{display:none}
+  .page{padding:14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .board{grid-template-columns:repeat(4,82vw)}
+  .grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const CFG = window.CFG || {};
+const $app = document.getElementById('app');
+const COLS = [
+  { id: 'a_fazer', nome: 'A fazer', cor: 'var(--tx3)' },
+  { id: 'fazendo', nome: 'Fazendo', cor: 'var(--ac)' },
+  { id: 'revisao', nome: 'Revisão', cor: 'var(--warn)' },
+  { id: 'publicado', nome: 'Publicado', cor: 'var(--ok)' },
+];
+const CORES = ['#8b7cff', '#ff7ab6', '#3ecf8e', '#f5a524', '#4cc3ff', '#ff8a4c'];
+const H = 3600e3, D = 24 * H;
+
+let sb = null;
+const S = { session: null, membros: [], jobs: [], pautas: [], config: {}, view: 'quadro',
+  aberto: null, eventos: [], arquivos: [], gerando: false, modal: null };
+
+/* ---------- utilidades ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const meuId = () => S.session?.user?.id;
+const membro = id => S.membros.find(m => m.id === id);
+const nome = id => membro(id)?.nome || 'Sem dono';
+const corDe = id => CORES[Math.max(0, S.membros.findIndex(m => m.id === id)) % CORES.length];
+const av = id => `<span class="av" style="background:${corDe(id)}">${esc((nome(id)[0] || '?').toUpperCase())}</span>`;
+function tempo(ms) {
+  ms = Math.abs(ms);
+  const d = Math.floor(ms / D), h = Math.floor((ms % D) / H), m = Math.floor((ms % H) / 60e3);
+  if (d > 0) return d + (d === 1 ? ' dia' : ' dias') + (h ? ' e ' + h + 'h' : '');
+  if (h > 0) return h + 'h' + (m ? String(m).padStart(2, '0') : '');
+  return Math.max(m, 1) + ' min';
+}
+const dataBR = t => new Date(t).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace('.', '');
+const paraInput = t => { const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16); };
+function toast(msg, ruim) {
+  const t = document.createElement('div'); t.className = 'toast' + (ruim ? ' bad' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+function chipPrazo(j) {
+  const agora = Date.now(), p = new Date(j.prazo).getTime();
+  if (j.status === 'publicado') {
+    const e = new Date(j.entregue_em || j.updated_at).getTime();
+    return e <= p ? `<span class="chip ok">no prazo</span>` : `<span class="chip warn">atrasou ${tempo(e - p)}</span>`;
+  }
+  const lh = (S.config.lembrete_horas ?? 3) * H;
+  if (p < agora) return `<span class="chip bad" title="${esc(dataBR(j.prazo))}">atrasado há ${tempo(agora - p)}</span>`;
+  if (p - agora <= lh) return `<span class="chip warn" title="${esc(dataBR(j.prazo))}">vence em ${tempo(p - agora)}</span>`;
+  return `<span class="chip" title="${esc(dataBR(j.prazo))}">vence em ${tempo(p - agora)}</span>`;
+}
+function tema(t) {
+  if (t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('tema', t); } catch (e) {} }
+  return document.documentElement.dataset.theme;
+}
+try { const t = localStorage.getItem('tema'); if (t) tema(t); } catch (e) {}
+const icTema = () => tema() === 'dark'
+  ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+  : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+/* ---------- início ---------- */
+async function boot() {
+  if (!CFG.url || !CFG.anon) return renderMontando();
+  sb = createClient(CFG.url, CFG.anon);
+  const { data } = await sb.auth.getSession();
+  S.session = data.session;
+  sb.auth.onAuthStateChange((ev, s) => { S.session = s; if (ev === 'SIGNED_OUT') renderLogin(); });
+  await entrar();
+}
+async function entrar() {
+  if (!S.session) return renderLogin();
+  const { data: ok } = await sb.rpc('eh_membro');
+  if (!ok) return renderJoin();
+  await carregar();
+  assinar();
+  render();
+  setInterval(() => { if (S.view === 'quadro' && !algoEmFoco()) renderView(); }, 60e3);
+}
+async function carregar() {
+  const [m, c, j, p] = await Promise.all([
+    sb.from('membros').select('*').order('created_at'),
+    sb.from('config').select('*').eq('id', 1).single(),
+    sb.from('jobs').select('*').order('prazo'),
+    sb.from('pautas').select('*').eq('status', 'sugerida').order('created_at', { ascending: false }),
+  ]);
+  S.membros = m.data || []; S.config = c.data || {}; S.jobs = j.data || []; S.pautas = p.data || [];
+}
+let canal = null, recarga = null;
+function assinar() {
+  if (canal) return;
+  canal = sb.channel('tudo')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, () => agendarRecarga())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'pautas' }, () => agendarRecarga())
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'eventos' }, (e) => {
+      if (S.aberto && e.new.job_id === S.aberto) carregarEventos().then(() => { const h = document.getElementById('hist'); if (h) h.innerHTML = histHTML(); });
+    })
+    .subscribe();
+}
+function agendarRecarga() {
+  clearTimeout(recarga);
+  recarga = setTimeout(async () => { await carregar(); if (!algoEmFoco()) { renderView(); if (S.aberto) renderDrawer(); } }, 400);
+}
+const algoEmFoco = () => { const a = document.activeElement; return a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName); };
+
+/* ---------- telas de entrada ---------- */
+function renderMontando() {
+  $app.innerHTML = `<div class="auth"><div class="authbox"><div class="brand"><span class="dot">⚡</span>Atendimento</div>
+  <p style="color:var(--tx2)">A plataforma está sendo conectada ao banco de dados. Volta daqui a pouco.</p></div></div>`;
+}
+function renderLogin(modo = 'entrar', erro = '') {
+  const criar = modo === 'criar';
+  $app.innerHTML = `<div class="auth"><form class="authbox" id="fAuth">
+    <div class="brand"><span class="dot">⚡</span>Atendimento</div>
+    <div class="seg" style="margin-bottom:6px">
+      <button type="button" class="${!criar ? 'on' : ''}" data-modo="entrar">Entrar</button>
+      <button type="button" class="${criar ? 'on' : ''}" data-modo="criar">Criar conta</button>
+    </div>
+    ${criar ? `<label class="lbl">Seu nome</label><input class="inp" name="nome" required autocomplete="name">` : ''}
+    <label class="lbl">E-mail</label><input class="inp" name="email" type="email" required autocomplete="email">
+    <label class="lbl">Senha</label><input class="inp" name="senha" type="password" required minlength="6" autocomplete="${criar ? 'new-password' : 'current-password'}">
+    ${criar ? `<label class="lbl">Código do time</label><input class="inp" name="codigo" placeholder="Peça para quem já está dentro">
+      <div class="hint">A primeira pessoa a entrar não precisa de código.</div>` : ''}
+    <button class="btn pri" style="width:100%;justify-content:center;margin-top:18px">${criar ? 'Criar conta' : 'Entrar'}</button>
+    <div class="err">${esc(erro)}</div>
+  </form></div>`;
+  $app.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => renderLogin(b.dataset.modo));
+  document.getElementById('fAuth').onsubmit = async ev => {
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(ev.target));
+    const btn = ev.target.querySelector('.pri'); btn.disabled = true;
+    if (criar) {
+      let { data, error } = await sb.auth.signUp({ email: f.email, password: f.senha });
+      if (error) return renderLogin('criar', traduz(error.message));
+      if (!data.session) {
+        const r = await sb.auth.signInWithPassword({ email: f.email, password: f.senha });
+        if (r.error) return renderLogin('criar', traduz(r.error.message));
+        data = r.data;
+      }
+      S.session = data.session;
+      const { data: res } = await sb.rpc('entrar_no_time', { p_nome: f.nome, p_codigo: f.codigo || '' });
+      if (res === 'codigo_invalido') return renderJoin('Código do time inválido.', f.nome);
+      return entrar();
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email: f.email, password: f.senha });
+      if (error) return renderLogin('entrar', traduz(error.message));
+      S.session = data.session; entrar();
+    }
+  };
+}
+function traduz(m) {
+  if (/Invalid login/i.test(m)) return 'E-mail ou senha incorretos.';
+  if (/already registered/i.test(m)) return 'Esse e-mail já tem conta. Use Entrar.';
+  if (/at least 6/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+  return m;
+}
+function renderJoin(erro = '', nomeIni = '') {
+  $app.innerHTML = `<div class="auth"><form class="authbox" id="fJoin">
+    <div class="brand"><span class="dot">⚡</span>Atendimento</div>
+    <p style="color:var(--tx2);font-size:13px">Falta entrar no time.</p>
+    <label class="lbl">Seu nome</label><input class="inp" name="nome" required value="${esc(nomeIni)}">
+    <label class="lbl">Código do time</label><input class="inp" name="codigo">
+    <button class="btn pri" style="width:100%;justify-content:center;margin-top:18px">Entrar no time</button>
+    <button type="button" class="btn ghost" id="sair" style="width:100%;justify-content:center;margin-top:6px">Sair</button>
+    <div class="err">${esc(erro)}</div></form></div>`;
+  document.getElementById('sair').onclick = () => sb.auth.signOut();
+  document.getElementById('fJoin').onsubmit = async ev => {
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(ev.target));
+    const { data: res } = await sb.rpc('entrar_no_time', { p_nome: f.nome, p_codigo: f.codigo });
+    if (res !== 'ok') return renderJoin('Código do time inválido.', f.nome);
+    entrar();
+  };
+}
+
+/* ---------- estrutura ---------- */
+function render() {
+  const eu = membro(meuId());
+  $app.innerHTML = `
+  <header class="top">
+    <div class="brand"><span class="dot">⚡</span>Atendimento</div>
+    <nav class="nav">
+      <button data-view="quadro" class="${S.view === 'quadro' ? 'on' : ''}">Quadro</button>
+      <button data-view="pautas" class="${S.view === 'pautas' ? 'on' : ''}">Gerador de pauta</button>
+      <button data-view="config" class="${S.view === 'config' ? 'on' : ''}">Configurações</button>
+    </nav>
+    <div class="sp"></div>
+    <div class="who">${av(meuId())}<span>${esc(eu?.nome || '')}</span></div>
+    <button class="ib" id="bTema" title="Alternar tema">${icTema()}</button>
+    <button class="ib" id="bSair" title="Sair"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+  </header>
+  <main class="page" id="view"></main>
+  <div id="layer"></div>`;
+  $app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); });
+  document.getElementById('bTema').onclick = e => { tema(tema() === 'dark' ? 'light' : 'dark'); e.currentTarget.innerHTML = icTema(); };
+  document.getElementById('bSair').onclick = () => sb.auth.signOut();
+  renderView();
+}
+function renderView() {
+  const v = document.getElementById('view'); if (!v) return;
+  if (S.view === 'quadro') v.innerHTML = quadroHTML(), ligarQuadro();
+  if (S.view === 'pautas') v.innerHTML = pautasHTML(), ligarPautas();
+  if (S.view === 'config') v.innerHTML = configHTML(), ligarConfig();
+}
+
+/* ---------- quadro ---------- */
+function quadroHTML() {
+  const agora = Date.now();
+  const abertos = S.jobs.filter(j => j.status !== 'publicado');
+  const atrasados = abertos.filter(j => new Date(j.prazo) < agora);
+  const em24 = abertos.filter(j => { const p = new Date(j.prazo) - agora; return p >= 0 && p <= D; });
+  const entregues = S.jobs.filter(j => j.status === 'publicado' && j.entregue_em && agora - new Date(j.entregue_em) <= 30 * D);
+  const noPrazo = entregues.filter(j => new Date(j.entregue_em) <= new Date(j.prazo));
+  const pct = entregues.length ? Math.round(noPrazo.length / entregues.length * 100) + '%' : 'sem dados';
+  const colunas = COLS.map(c => {
+    let lista = S.jobs.filter(j => j.status === c.id);
+    let antigos = 0;
+    if (c.id === 'publicado') {
+      const recentes = lista.filter(j => agora - new Date(j.entregue_em || j.updated_at) <= 30 * D);
+      antigos = lista.length - recentes.length;
+      lista = recentes.sort((a, b) => new Date(b.entregue_em) - new Date(a.entregue_em));
+    }
+    return `<div class="col" data-col="${c.id}">
+      <div class="colh"><i style="background:${c.cor}"></i>${c.nome}<em>${lista.length}</em></div>
+      ${lista.map(j => `<div class="card" draggable="true" data-job="${j.id}">
+        <h4>${esc(j.titulo)}</h4>${j.descricao ? `<p>${esc(j.descricao)}</p>` : ''}
+        <div class="cf">${av(j.responsavel)}<span class="nm">${esc(nome(j.responsavel))}</span><span class="sp"></span>${chipPrazo(j)}</div>
+      </div>`).join('') || '<div class="empty">Nada aqui</div>'}
+      ${antigos ? `<div class="empty">+${antigos} entregues há mais de 30 dias</div>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="head"><div><div class="h1">Quadro</div><div class="sub">Arraste os cards entre as colunas. O robô cobra no Teams.</div></div>
+    <span class="sp"></span><button class="btn pri" id="bNovo">+ Novo job</button></div>
+  <div class="stats">
+    <div class="stat"><b>${abertos.length}</b><span>em aberto</span></div>
+    <div class="stat ${atrasados.length ? 'bad' : ''}"><b>${atrasados.length}</b><span>atrasados</span></div>
+    <div class="stat ${em24.length ? 'warn' : ''}"><b>${em24.length}</b><span>vencem em 24h</span></div>
+    <div class="stat ok"><b>${pct}</b><span>entregues no prazo (30 dias)</span></div>
+  </div>
+  <div class="board">${colunas}</div>`;
+}
+function ligarQuadro() {
+  document.getElementById('bNovo').onclick = () => abrirNovo();
+  document.querySelectorAll('.card').forEach(c => {
+    c.onclick = () => abrirJob(+c.dataset.job);
+    c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.job); c.classList.add('dragging'); };
+    c.ondragend = () => c.classList.remove('dragging');
+  });
+  document.querySelectorAll('.col').forEach(col => {
+    col.ondragover = e => { e.preventDefault(); col.classList.add('drag'); };
+    col.ondragleave = () => col.classList.remove('drag');
+    col.ondrop = async e => {
+      e.preventDefault(); col.classList.remove('drag');
+      const id = +e.dataTransfer.getData('text/plain'); const j = S.jobs.find(x => x.id === id);
+      if (!j || j.status === col.dataset.col) return;
+      j.status = col.dataset.col; if (j.status === 'publicado') j.entregue_em = new Date().toISOString();
+      renderView();
+      const { error } = await sb.from('jobs').update({ status: col.dataset.col }).eq('id', id);
+      if (error) toast('Não salvou: ' + error.message, true);
+    };
+  });
+}
+
+/* ---------- novo job / pegar pauta ---------- */
+function abrirNovo(pauta) {
+  S.modal = { pauta, modo: 'em', qtd: 1, unid: 'dias', ate: paraInput(Date.now() + D) };
+  const p = pauta || {};
+  const desc = pauta ? [p.pauta, p.formato ? 'Formato: ' + p.formato : ''].filter(Boolean).join('\n') : '';
+  document.getElementById('layer').innerHTML = `<div class="ov" id="ovM"></div>
+  <form class="modal" id="fNovo">
+    <div class="h1" style="font-size:17px">${pauta ? 'Pegar essa pauta' : 'Novo job'}</div>
+    <label class="lbl">Título</label><input class="inp" name="titulo" required value="${esc(p.titulo || '')}">
+    <label class="lbl">Quem pega</label>
+    <select class="sel" name="resp">${S.membros.map(m => `<option value="${m.id}" ${m.id === meuId() ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select>
+    <label class="lbl">O que vai fazer</label><textarea class="ta" name="desc" rows="4">${esc(desc)}</textarea>
+    <label class="lbl">Prazo</label>
+    <div class="seg"><button type="button" data-m="em" class="on">Em quanto tempo</button><button type="button" data-m="ate">Até quando</button></div>
+    <div class="row" id="pzEm" style="margin-top:10px"><input class="inp" type="number" min="1" step="1" name="qtd" value="1" style="max-width:110px">
+      <select class="sel" name="unid" style="max-width:140px"><option value="horas">horas</option><option value="dias" selected>dias</option></select></div>
+    <div id="pzAte" style="margin-top:10px;display:none"><input class="inp" type="datetime-local" name="ate" value="${S.modal.ate}"></div>
+    <div class="prev" id="prev"></div>
+    <div class="mf"><button type="button" class="btn ghost" id="bCanc">Cancelar</button><button class="btn pri">${pauta ? 'Pegar job' : 'Criar job'}</button></div>
+  </form>`;
+  const f = document.getElementById('fNovo');
+  const prazo = () => {
+    if (S.modal.modo === 'ate') return f.ate.value ? new Date(f.ate.value) : null;
+    const q = Math.max(1, +f.qtd.value || 1); return new Date(Date.now() + q * (f.unid.value === 'horas' ? H : D));
+  };
+  const prev = () => { const p = prazo(); document.getElementById('prev').textContent = p ? `Vence ${dataBR(p)} (em ${tempo(p - Date.now())})` : 'Escolha a data'; };
+  f.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    S.modal.modo = b.dataset.m; f.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('pzEm').style.display = S.modal.modo === 'em' ? 'flex' : 'none';
+    document.getElementById('pzAte').style.display = S.modal.modo === 'ate' ? 'block' : 'none'; prev();
+  });
+  f.oninput = prev; prev();
+  const fechar = () => { document.getElementById('layer').innerHTML = ''; S.modal = null; };
+  document.getElementById('ovM').onclick = fechar; document.getElementById('bCanc').onclick = fechar;
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const p = prazo(); if (!p || p <= Date.now()) return toast('O prazo precisa ser no futuro.', true);
+    f.querySelector('.pri').disabled = true;
+    const { error } = await sb.from('jobs').insert({ titulo: f.titulo.value.trim(), descricao: f.desc.value.trim(), responsavel: f.resp.value, prazo: p.toISOString(), pauta_id: pauta?.id || null });
+    if (error) { f.querySelector('.pri').disabled = false; return toast('Não criou: ' + error.message, true); }
+    if (pauta) await sb.from('pautas').update({ status: 'aceita' }).eq('id', pauta.id);
+    fechar(); toast(S.config.teams_webhook ? 'Job criado. O robô avisou no Teams.' : 'Job criado. Conecte o Teams em Configurações para o robô avisar.');
+    await carregar(); if (pauta) { S.view = 'quadro'; render(); } else renderView();
+  };
+}
+
+/* ---------- gaveta do job ---------- */
+async function abrirJob(id) {
+  S.aberto = id; S.eventos = []; S.arquivos = [];
+  renderDrawer();
+  await Promise.all([carregarEventos(), carregarArquivos()]);
+  renderDrawer();
+}
+async function carregarEventos() {
+  const { data } = await sb.from('eventos').select('*').eq('job_id', S.aberto).order('created_at', { ascending: false });
+  S.eventos = data || [];
+}
+async function carregarArquivos() {
+  const { data } = await sb.storage.from('arquivos').list('jobs/' + S.aberto, { sortBy: { column: 'created_at', order: 'desc' } });
+  S.arquivos = (data || []).filter(a => a.name && a.id);
+}
+const histHTML = () => S.eventos.map(e => `<div class="ev ${e.tipo === 'robo' ? 'robo' : ''}">${esc(e.texto)}<small>${esc(dataBR(e.created_at))}</small></div>`).join('') || '<div class="ev">Sem histórico ainda.</div>';
+function renderDrawer() {
+  const j = S.jobs.find(x => x.id === S.aberto);
+  const layer = document.getElementById('layer');
+  if (!j) { layer.innerHTML = ''; S.aberto = null; return; }
+  layer.innerHTML = `<div class="ov" id="ovD"></div>
+  <aside class="drawer">
+    <div class="dh">${chipPrazo(j)}<span class="saved" id="salvo"></span><span class="sp"></span>
+      <button class="btn ghost danger" id="bDel">Excluir</button><button class="ib" id="bFechar">✕</button></div>
+    <div class="db">
+      <input class="ttl" id="fTitulo" value="${esc(j.titulo)}">
+      <div class="grid3" style="margin-top:8px">
+        <div><label class="lbl">Responsável</label><select class="sel" id="fResp">${S.membros.map(m => `<option value="${m.id}" ${m.id === j.responsavel ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select></div>
+        <div><label class="lbl">Status</label><select class="sel" id="fStatus">${COLS.map(c => `<option value="${c.id}" ${c.id === j.status ? 'selected' : ''}>${c.nome}</option>`).join('')}</select></div>
+        <div><label class="lbl">Prazo</label><input class="inp" type="datetime-local" id="fPrazo" value="${paraInput(j.prazo)}"></div>
+      </div>
+      <label class="lbl">O que vai fazer</label><textarea class="ta" id="fDesc" rows="3">${esc(j.descricao || '')}</textarea>
+      <div class="sec"><div class="sech">Texto<span class="sp"></span><button class="btn ghost" id="bCopiar" style="text-transform:none;letter-spacing:0">Copiar</button></div>
+        <textarea class="ta" id="fTexto" rows="10" placeholder="Legenda, roteiro, copy...">${esc(j.texto || '')}</textarea></div>
+      <div class="sec"><div class="sech">Arquivos<span class="sp"></span>
+        <label class="btn ghost" style="text-transform:none;letter-spacing:0">+ Subir<input type="file" id="fArq" multiple hidden></label></div>
+        <div class="files" id="arqs">${S.arquivos.map(a => `<div class="file"><span>${esc(a.name.replace(/^\d+-/, ''))}</span>
+          <button class="btn ghost" data-baixar="${esc(a.name)}">Abrir</button><button class="btn ghost danger" data-tirar="${esc(a.name)}">Remover</button></div>`).join('') || '<div class="hint">Nenhum arquivo.</div>'}</div></div>
+      <div class="sec"><div class="sech">Histórico</div><div class="hist" id="hist">${histHTML()}</div></div>
+    </div>
+  </aside>`;
+  const fechar = () => { S.aberto = null; layer.innerHTML = ''; };
+  document.getElementById('ovD').onclick = fechar; document.getElementById('bFechar').onclick = fechar;
+  const salvar = async campos => {
+    Object.assign(j, campos);
+    const { error } = await sb.from('jobs').update(campos).eq('id', j.id);
+    const s = document.getElementById('salvo');
+    if (error) return toast('Não salvou: ' + error.message, true);
+    if (s) { s.textContent = 'Salvo'; setTimeout(() => s && (s.textContent = ''), 1500); }
+    renderView();
+  };
+  document.getElementById('fTitulo').onchange = e => e.target.value.trim() && salvar({ titulo: e.target.value.trim() });
+  document.getElementById('fResp').onchange = e => salvar({ responsavel: e.target.value });
+  document.getElementById('fStatus').onchange = e => salvar({ status: e.target.value });
+  document.getElementById('fPrazo').onchange = e => e.target.value && salvar({ prazo: new Date(e.target.value).toISOString() });
+  document.getElementById('fDesc').onchange = e => salvar({ descricao: e.target.value });
+  document.getElementById('fTexto').onchange = e => salvar({ texto: e.target.value });
+  document.getElementById('bCopiar').onclick = () => { navigator.clipboard.writeText(document.getElementById('fTexto').value); toast('Texto copiado.'); };
+  document.getElementById('bDel').onclick = async () => {
+    if (!confirm('Excluir esse job? Não dá para desfazer.')) return;
+    const { error } = await sb.from('jobs').delete().eq('id', j.id);
+    if (error) return toast('Não excluiu: ' + error.message, true);
+    S.jobs = S.jobs.filter(x => x.id !== j.id); fechar(); renderView();
+  };
+  document.getElementById('fArq').onchange = async e => {
+    for (const file of e.target.files) {
+      const limpo = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\-]+/g, '_');
+      const { error } = await sb.storage.from('arquivos').upload(`jobs/${j.id}/${Date.now()}-${limpo}`, file);
+      if (error) toast('Não subiu ' + file.name + ': ' + error.message, true);
+    }
+    await carregarArquivos(); renderDrawer();
+  };
+  layer.querySelectorAll('[data-baixar]').forEach(b => b.onclick = async () => {
+    const { data, error } = await sb.storage.from('arquivos').createSignedUrl(`jobs/${j.id}/${b.dataset.baixar}`, 3600);
+    if (error) return toast(error.message, true); window.open(data.signedUrl, '_blank');
+  });
+  layer.querySelectorAll('[data-tirar]').forEach(b => b.onclick = async () => {
+    if (!confirm('Remover esse arquivo?')) return;
+    await sb.storage.from('arquivos').remove([`jobs/${j.id}/${b.dataset.tirar}`]);
+    await carregarArquivos(); renderDrawer();
+  });
+}
+
+/* ---------- gerador de pauta ---------- */
+function pautasHTML() {
+  const semChave = !S.config.gemini_key;
+  const grupos = {};
+  S.pautas.forEach(p => (grupos[p.busca || 'Pesquisa'] ||= []).push(p));
+  return `<div class="head"><div><div class="h1">Gerador de pauta</div><div class="sub">O Gemini pesquisa no Google e traz 5 pautas. Quem pega define o prazo e o robô avisa.</div></div></div>
+  <div class="gen">
+    ${semChave ? `<div class="hint" style="margin:0 0 10px;color:var(--warn)">Coloque a chave do Gemini em Configurações para gerar pautas.</div>` : ''}
+    <div class="row"><input class="inp" id="gAssunto" placeholder="Assunto em alta, notícia, tema... (ex: final do BBB, onda de calor, novo álbum da Anitta)" style="flex:1;min-width:240px">
+      <button class="btn pri" id="gGerar" ${semChave || S.gerando ? 'disabled' : ''}>Gerar pautas</button>
+      <button class="btn" id="gNoticias" ${semChave || S.gerando ? 'disabled' : ''}>Notícias do dia</button></div>
+    ${S.gerando ? `<div class="loading"><span class="spin"></span>Pesquisando no Google e montando as pautas. Leva uns 20 a 40 segundos.</div>` : ''}
+  </div>
+  ${Object.entries(grupos).map(([b, ps]) => `<div class="busca" style="margin:16px 0 8px">${esc(b)}</div>
+    <div class="plist">${ps.map(p => `<div class="pc">
+      <div class="row"><span class="chip ac">${esc(p.formato || 'Post')}</span></div>
+      <h3>${esc(p.titulo)}</h3>
+      ${p.contexto ? `<div class="k">O que está rolando</div><p>${esc(p.contexto)}</p>` : ''}
+      ${p.pauta ? `<div class="k">Pauta</div><p>${esc(p.pauta)}</p>` : ''}
+      ${p.por_que_agora ? `<div class="k">Por que agora</div><p>${esc(p.por_que_agora)}</p>` : ''}
+      ${(p.fontes || []).length ? `<details><summary>Fontes consultadas (${p.fontes.length})</summary>${p.fontes.map(f => `<a href="${esc(f.uri)}" target="_blank" rel="noopener">${esc(f.title || f.uri)}</a>`).join('')}</details>` : ''}
+      <div class="ft"><button class="btn pri" data-pegar="${p.id}">Pegar</button><button class="btn ghost" data-desc="${p.id}">Descartar</button></div>
+    </div>`).join('')}</div>`).join('') || (S.gerando ? '' : '<div class="empty" style="padding:40px">Nenhuma pauta sugerida no momento.</div>')}`;
+}
+function ligarPautas() {
+  const a = document.getElementById('gAssunto');
+  document.getElementById('gGerar').onclick = () => { if (!a.value.trim()) return toast('Escreve um assunto ou usa Notícias do dia.', true); gerar('assunto', a.value.trim()); };
+  a.onkeydown = e => { if (e.key === 'Enter' && a.value.trim() && !S.gerando) gerar('assunto', a.value.trim()); };
+  document.getElementById('gNoticias').onclick = () => gerar('noticias');
+  document.querySelectorAll('[data-pegar]').forEach(b => b.onclick = () => abrirNovo(S.pautas.find(p => p.id === +b.dataset.pegar)));
+  document.querySelectorAll('[data-desc]').forEach(b => b.onclick = async () => {
+    const id = +b.dataset.desc; S.pautas = S.pautas.filter(p => p.id !== id); renderView();
+    await sb.from('pautas').update({ status: 'descartada' }).eq('id', id);
+  });
+}
+async function gerar(modo, assunto) {
+  S.gerando = true; renderView();
+  try {
+    const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const ctx = S.config.canal_contexto?.trim() || 'Canal de Instagram com conteúdo próprio do time (não informado em detalhe).';
+    const tarefa = modo === 'noticias'
+      ? 'Pesquise no Google as notícias e os assuntos mais comentados no Brasil hoje e escolha os 5 com mais potencial para esse canal.'
+      : `Pesquise no Google o que está acontecendo agora sobre: "${assunto}". Traga 5 recortes diferentes desse assunto com potencial para esse canal.`;
+    const prompt = `Hoje é ${hoje}. Você trabalha como estrategista de conteúdo de um canal de Instagram.
+Sobre o canal: ${ctx}
+
+${tarefa}
+
+Para cada um, crie uma pauta pronta para o time produzir. Responda SOMENTE com um array JSON válido, sem nenhum texto antes ou depois, neste formato:
+[{"titulo":"título curto da pauta","contexto":"o que está acontecendo, em 1 ou 2 frases, com fatos concretos","pauta":"o que produzir: ângulo, abordagem e o que a peça mostra","formato":"Reels, Carrossel, Post estático ou Stories","por_que_agora":"por que publicar agora"}]
+Escreva em português do Brasil. Não use travessão.`;
+    const modelo = S.config.gemini_modelo || 'gemini-flash-latest';
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': S.config.gemini_key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || 'Erro ' + r.status);
+    const cand = d.candidates?.[0];
+    const txt = (cand?.content?.parts || []).map(p => p.text || '').join('');
+    const ini = txt.indexOf('['), fim = txt.lastIndexOf(']');
+    if (ini < 0 || fim < ini) throw new Error('A IA não devolveu as pautas no formato esperado. Tenta de novo.');
+    const lista = JSON.parse(txt.slice(ini, fim + 1)).slice(0, 5);
+    const fontes = (cand?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(w => w?.uri).map(w => ({ uri: w.uri, title: w.title }));
+    const busca = (modo === 'noticias' ? 'Notícias do dia' : '“' + assunto + '”') + ' · ' + new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const { error } = await sb.from('pautas').insert(lista.map(p => ({
+      titulo: String(p.titulo || '').slice(0, 300), contexto: p.contexto || '', pauta: p.pauta || '', formato: p.formato || '',
+      por_que_agora: p.por_que_agora || '', fontes, busca })));
+    if (error) throw new Error(error.message);
+    await carregar();
+  } catch (e) { toast('Não gerou: ' + e.message, true); }
+  S.gerando = false; if (S.view === 'pautas') renderView();
+}
+
+/* ---------- configurações ---------- */
+function configHTML() {
+  const c = S.config;
+  const horas = Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${c.resumo_hora === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
+  return `<div class="cfg"><div class="head"><div><div class="h1">Configurações</div><div class="sub">Vale para o time todo.</div></div></div>
+  <div class="box"><h3>Sobre o canal</h3>
+    <label class="lbl">O que é o canal, para quem fala e qual o tom (a IA usa isso para criar as pautas)</label>
+    <textarea class="ta" id="cCanal" rows="4">${esc(c.canal_contexto || '')}</textarea></div>
+  <div class="box"><h3>IA do Google (Gemini)</h3>
+    <label class="lbl">Chave da API</label>
+    <div class="row"><input class="inp" id="cKey" type="password" value="${esc(c.gemini_key || '')}" placeholder="AIza..."><button class="btn" id="cVer" type="button">Ver</button></div>
+    <div class="hint">Pode ser a mesma chave do CreatorRoom. Para criar uma nova: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></div>
+    <label class="lbl">Modelo</label><input class="inp" id="cModelo" value="${esc(c.gemini_modelo || 'gemini-flash-latest')}"></div>
+  <div class="box"><h3>Teams</h3>
+    <label class="lbl">Endereço do webhook do canal</label>
+    <div class="row"><input class="inp" id="cTeams" value="${esc(c.teams_webhook || '')}" placeholder="https://...">
+      <button class="btn" id="cTestar" type="button">Testar</button></div>
+    <ol class="steps"><li>No Teams, abra o canal onde o robô vai falar e clique nos três pontinhos ao lado do nome do canal.</li>
+      <li>Escolha <b>Fluxos de trabalho</b> (Workflows) e depois <b>Enviar alertas de webhook para um canal</b>.</li>
+      <li>Avance até o fim e copie o endereço que aparecer. Cole aqui, salve e clique em Testar.</li></ol></div>
+  <div class="box"><h3>Robô</h3>
+    <div class="grid3">
+      <div><label class="lbl">Lembrete antes do prazo</label><div class="row"><input class="inp" id="cLembrete" type="number" min="1" value="${c.lembrete_horas ?? 3}" style="max-width:80px"><span style="color:var(--tx2)">horas</span></div></div>
+      <div><label class="lbl">Resumo diário no Teams</label><select class="sel" id="cResumo"><option value="">Desligado</option>${horas}</select></div>
+    </div>
+    <div class="hint">O robô também avisa quando alguém pega um job, quando um prazo estoura (e repete a cada 24h enquanto não entregar) e quando o job é entregue.</div></div>
+  <div class="box"><h3>Time</h3>
+    <label class="lbl">Código para entrar no time</label><span class="code">${esc(c.codigo_convite || '')}</span>
+    <div class="hint">Mande esse código e o link da página para quem vai entrar. Cada pessoa cria a conta em "Criar conta".</div>
+    <label class="lbl">Quem está no time</label>
+    <div class="row" style="flex-wrap:wrap">${S.membros.map(m => `<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px">${av(m.id)}${esc(m.nome)}</span>`).join('')}</div></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" id="cSalvar">Salvar</button></div></div>`;
+}
+function ligarConfig() {
+  document.getElementById('cVer').onclick = e => { const k = document.getElementById('cKey'); k.type = k.type === 'password' ? 'text' : 'password'; e.target.textContent = k.type === 'password' ? 'Ver' : 'Ocultar'; };
+  const coletar = () => ({
+    canal_contexto: document.getElementById('cCanal').value.trim(),
+    gemini_key: document.getElementById('cKey').value.trim(),
+    gemini_modelo: document.getElementById('cModelo').value.trim() || 'gemini-flash-latest',
+    teams_webhook: document.getElementById('cTeams').value.trim(),
+    lembrete_horas: Math.max(1, +document.getElementById('cLembrete').value || 3),
+    resumo_hora: document.getElementById('cResumo').value === '' ? null : +document.getElementById('cResumo').value,
+  });
+  const salvar = async () => {
+    const campos = coletar();
+    const { error } = await sb.from('config').update(campos).eq('id', 1);
+    if (error) { toast('Não salvou: ' + error.message, true); return false; }
+    Object.assign(S.config, campos); return true;
+  };
+  document.getElementById('cSalvar').onclick = async () => { if (await salvar()) toast('Configurações salvas.'); };
+  document.getElementById('cTestar').onclick = async e => {
+    const b = e.target; if (!document.getElementById('cTeams').value.trim()) return toast('Cole o endereço do webhook primeiro.', true);
+    b.disabled = true; b.textContent = 'Enviando...';
+    try {
+      if (!(await salvar())) return;
+      const { data: req, error } = await sb.rpc('robo_teste'); if (error) throw error;
+      let st = null;
+      for (let i = 0; i < 12 && st == null; i++) { await new Promise(r => setTimeout(r, 1000)); st = (await sb.rpc('robo_resposta', { req })).data; }
+      if (st && st >= 200 && st < 300) toast('Funcionou. Olha a mensagem no canal do Teams.');
+      else if (st) toast('O Teams recusou (código ' + st + '). Confere o endereço do webhook.', true);
+      else toast('Enviado. Se não aparecer no Teams em 1 minuto, confere o endereço.');
+    } catch (err) { toast('Erro: ' + err.message, true); }
+    b.disabled = false; b.textContent = 'Testar';
+  };
+}
+
+boot();
+</script>
+</body>
+</html>

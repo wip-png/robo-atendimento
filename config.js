@@ -1,0 +1,1 @@
+window.CFG = { url: "", anon: "" };
