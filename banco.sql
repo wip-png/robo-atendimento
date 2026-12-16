@@ -65,7 +65,7 @@ create table if not exists public.eventos (
 );
 
 insert into public.config (id, codigo_convite, site_url)
-values (1, upper(substr(md5(random()::text), 1, 6)), '__SITE_URL__')
+values (1, upper(substr(md5(random()::text), 1, 6)), 'https://alanmatosdebarros-png.github.io/atendimento/')
 on conflict (id) do update set site_url = excluded.site_url;
 
 -- ============ AJUDANTES ============
@@ -325,6 +325,12 @@ end $$;
 
 revoke execute on function public.robo_teams(text, text, text) from public, anon, authenticated;
 revoke execute on function public.robo_ronda() from public, anon, authenticated;
+
+-- ============ ACESSO PELA API ============
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.membros, public.config, public.pautas, public.jobs, public.eventos to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.eh_membro(), public.entrar_no_time(text, text), public.robo_teste(), public.robo_resposta(bigint) to authenticated;
 
 -- ============ SEGURANÇA (só membros do time) ============
 alter table public.membros enable row level security;
